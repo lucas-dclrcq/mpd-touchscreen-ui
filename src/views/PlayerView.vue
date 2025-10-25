@@ -1,26 +1,23 @@
 <template>
   <div class="player-container">
-<!--    <button class="nav-button" @click="navigateToLibrary">
-      <i class="fas fa-list"></i>
-    </button>-->
-    <AlbumCover cover-url="/img/cover.png"/>
+    <AlbumCover :cover-url="store.currentTrack.coverUrl"/>
 
     <div class="player-info">
       <TrackInfo
-        track-title="Bohemian Rhapsody"
-        track-album="Retail Therapy"
-        track-artist="Too Many Zooz"
-        track-quality="FLAC · 24bit/96kHz"
+        :track-title="store.currentTrack.title"
+        :track-album="store.currentTrack.album"
+        :track-artist="store.currentTrack.artist"
+        :track-quality="store.currentTrack.quality"
       />
 
       <ProgressBar
-        :progress-width="progressWidth"
-        :current-time="currentTime"
-        :total-time="totalTime"
+        :progress-width="store.progress.progressPercent"
+        :current-time="store.progress.currentTime"
+        :total-time="store.progress.totalTime"
       />
 
       <PlayerControls
-        :is-playing="isPlaying"
+        :is-playing="store.isPlaying"
         @previous-track="previousTrack"
         @next-track="nextTrack"
         @toggle-play-pause="togglePlayPause"
@@ -30,6 +27,8 @@
 </template>
 
 <script>
+import { onMounted, onUnmounted } from 'vue';
+import { useMusicPlayerStore } from '@/stores/musicPlayerStore';
 import AlbumCover from "@/components/AlbumCover.vue";
 import TrackInfo from "@/components/TrackInfo.vue";
 import ProgressBar from "@/components/ProgressBar.vue";
@@ -38,44 +37,56 @@ import PlayerControls from "@/components/PlayerControls.vue";
 export default {
   name: 'PlayerView',
   components: {PlayerControls, ProgressBar, TrackInfo, AlbumCover},
-  data() {
-    return {
-      isPlaying: false,
-      progressWidth: 35,
-      currentTime: '2:15',
-      totalTime: '5:55'
-    }
-  },
-  methods: {
-    togglePlayPause() {
-      this.isPlaying = !this.isPlaying;
-    },
-    previousTrack() {
-      // Implement previous track functionality
-      console.log('Previous track');
-    },
-    nextTrack() {
-      // Implement next track functionality
-      console.log('Next track');
-    },
-    navigateToLibrary() {
-      this.$router.push('/library');
-    }
-  },
-  mounted() {
-    // Add touch feedback for buttons
-    const buttons = document.querySelectorAll('.control-button, .nav-button');
-    buttons.forEach(button => {
-      button.addEventListener('touchstart', function () {
-        this.style.opacity = '0.7';
+  setup() {
+    const store = useMusicPlayerStore();
+
+    // Fetch the current state when the component is mounted
+    onMounted(async () => {
+      await store.fetchCurrentState();
+
+      // Set up polling to sync with the music server
+      const syncInterval = setInterval(() => {
+        store.syncWithMusicServer();
+      }, 5000); // Poll every 5 seconds
+
+      // Add touch feedback for buttons
+      const buttons = document.querySelectorAll('.control-button, .nav-button');
+      buttons.forEach(button => {
+        button.addEventListener('touchstart', function () {
+          this.style.opacity = '0.7';
+        });
+
+        button.addEventListener('touchend', function () {
+          this.style.opacity = '1';
+        });
       });
 
-      button.addEventListener('touchend', function () {
-        this.style.opacity = '1';
+      // Clean up the interval when the component is unmounted
+      onUnmounted(() => {
+        clearInterval(syncInterval);
       });
     });
+
+    const togglePlayPause = () => {
+      store.togglePlayPause();
+    };
+
+    const previousTrack = () => {
+      store.previousTrack();
+    };
+
+    const nextTrack = () => {
+      store.nextTrack();
+    };
+
+    return {
+      store,
+      togglePlayPause,
+      previousTrack,
+      nextTrack
+    };
   }
-}
+};
 </script>
 
 <style scoped>

@@ -1,16 +1,15 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import { createPinia } from 'pinia'
 import App from './App.vue'
 import './assets/main.css'
 
 // Import views
 import PlayerView from './views/PlayerView.vue'
-import LibraryView from './views/LibraryView.vue'
 
 // Define routes
 const routes = [
-  { path: '/', component: PlayerView },
-  { path: '/library', component: LibraryView }
+  { path: '/', component: PlayerView }
 ]
 
 // Create router
@@ -19,7 +18,11 @@ const router = createRouter({
   routes
 })
 
+// Create Pinia instance
+const pinia = createPinia()
+
 // Create and mount the Vue application
 const app = createApp(App)
 app.use(router)
+app.use(pinia)
 app.mount('#app')
