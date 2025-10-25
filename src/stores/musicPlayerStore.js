@@ -8,7 +8,7 @@ const musicServerService = {
     return {
       isPlaying: false,
       currentTrack: {
-        title: 'Bohemian Rhapsody',
+        title: 'Musician (It\'s Not An Easy Life)',
         artist: 'Too Many Zooz',
         album: 'Retail Therapy',
         coverUrl: '/img/cover.png',

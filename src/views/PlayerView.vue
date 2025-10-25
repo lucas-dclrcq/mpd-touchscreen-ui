@@ -49,18 +49,6 @@ export default {
         store.syncWithMusicServer();
       }, 5000); // Poll every 5 seconds
 
-      // Add touch feedback for buttons
-      const buttons = document.querySelectorAll('.control-button, .nav-button');
-      buttons.forEach(button => {
-        button.addEventListener('touchstart', function () {
-          this.style.opacity = '0.7';
-        });
-
-        button.addEventListener('touchend', function () {
-          this.style.opacity = '1';
-        });
-      });
-
       // Clean up the interval when the component is unmounted
       onUnmounted(() => {
         clearInterval(syncInterval);
@@ -100,5 +88,11 @@ export default {
 
 .player-container {
   display: flex;
+  width: 800px;
+  height: 480px;
+  background: linear-gradient(145deg, #1e1e1e, #252525);
+  overflow: hidden;
+  border: 0;
+  position: relative;
 }
 </style>

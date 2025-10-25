@@ -13,8 +13,24 @@
 </template>
 
 <script setup lang="ts">
+import {onMounted} from "vue";
+
 defineProps(['isPlaying'])
 defineEmits(['previousTrack', 'togglePlayPause', 'nextTrack'])
+
+onMounted(async () => {
+  // Add touch feedback for buttons
+  const buttons = document.querySelectorAll('.control-button');
+  buttons.forEach(button => {
+    button.addEventListener('touchstart', function () {
+      this.style.opacity = '0.7';
+    });
+
+    button.addEventListener('touchend', function () {
+      this.style.opacity = '1';
+    });
+  });
+})
 </script>
 
 <style scoped>
@@ -40,19 +56,10 @@ defineEmits(['previousTrack', 'togglePlayPause', 'nextTrack'])
   transition: all 0.2s ease;
 }
 
-.control-button:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
 .play-pause {
   background-color: #1DB954;
   font-size: 28px;
   width: 70px;
   height: 70px;
-}
-
-.play-pause:hover {
-  background-color: #1ed760;
-  transform: scale(1.05);
 }
 </style>
