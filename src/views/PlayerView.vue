@@ -27,7 +27,7 @@
 </template>
 
 <script>
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted } from 'vue';
 import { useMusicPlayerStore } from '@/stores/musicPlayerStore';
 import AlbumCover from "@/components/AlbumCover.vue";
 import TrackInfo from "@/components/TrackInfo.vue";
@@ -43,16 +43,6 @@ export default {
     // Fetch the current state when the component is mounted
     onMounted(async () => {
       await store.fetchCurrentState();
-
-      // Set up polling to sync with the music server
-      const syncInterval = setInterval(() => {
-        store.syncWithMusicServer();
-      }, 5000); // Poll every 5 seconds
-
-      // Clean up the interval when the component is unmounted
-      onUnmounted(() => {
-        clearInterval(syncInterval);
-      });
     });
 
     const togglePlayPause = () => {

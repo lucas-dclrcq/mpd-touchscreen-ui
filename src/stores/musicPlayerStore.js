@@ -1,50 +1,91 @@
-import { defineStore } from 'pinia';
+import {defineStore} from 'pinia';
+import {MPC} from 'mpc-js';
 
 // Define a service to communicate with the music server
 const musicServerService = {
+  mpc: null,
+
+  async init() {
+    if (!this.mpc) {
+      this.mpc = await new MPC();
+      await this.mpc.connectWebSocket("ws://localhost:8000/");
+    }
+    return this.mpc;
+  },
+  async ensureConnected() {
+    if (!this.mpc) {
+      await this.init();
+    }
+    return this.mpc;
+  },
   // Mock implementation for now
   async getCurrentState() {
+    const mpc = await this.ensureConnected();
+    const currentSong = await mpc.status.currentSong();
+
+    if (!currentSong) {
+      return {
+        isPlaying: false,
+        currentTrack: {
+          title: 'No song playing',
+          artist: '',
+          album: '',
+          coverUrl: '/img/cover.png',
+          quality: '',
+          duration: '',
+        },
+      }
+    }
+
+    console.log('Current song:', currentSong);
     // In a real implementation, this would make an API call to the music server
     return {
       isPlaying: false,
       currentTrack: {
-        title: 'Musician (It\'s Not An Easy Life)',
-        artist: 'Too Many Zooz',
-        album: 'Retail Therapy',
+        title: currentSong.title,
+        artist: currentSong.artist,
+        album: currentSong.album,
         coverUrl: '/img/cover.png',
         quality: 'FLAC · 24bit/96kHz',
-        duration: '5:55',
+        duration: currentSong.duration,
       },
       progress: {
-        currentTime: '2:15',
-        totalTime: '5:55',
+        currentTime: 0,
+        totalTime: currentSong.duration,
         progressPercent: 35,
       },
     };
   },
 
   async play() {
-    // In a real implementation, this would send a play command to the music server
+    const mpc = await this.ensureConnected();
+    await mpc.playback.play();
     console.log('Play command sent to music server');
-    return { success: true };
+    return {success: true};
   },
 
   async pause() {
-    // In a real implementation, this would send a pause command to the music server
+    const mpc = await this.ensureConnected();
+
+    await mpc.playback.pause();
     console.log('Pause command sent to music server');
-    return { success: true };
+    return {success: true};
   },
 
   async next() {
-    // In a real implementation, this would send a next command to the music server
+    const mpc = await this.ensureConnected();
+
+    await mpc.playback.next();
     console.log('Next command sent to music server');
-    return { success: true };
+    return {success: true};
   },
 
   async previous() {
-    // In a real implementation, this would send a previous command to the music server
+    const mpc = await this.ensureConnected();
+
+    await mpc.playback.previous();
     console.log('Previous command sent to music server');
-    return { success: true };
+    return {success: true};
   },
 };
 
@@ -61,68 +102,10 @@ export const useMusicPlayerStore = defineStore('musicPlayer', {
       duration: '',
     },
     progress: {
-      currentTime: '0:00',
-      totalTime: '0:00',
+      currentTime: 0,
+      totalTime: 0,
       progressPercent: 0,
     },
-    library: [
-      {
-        title: 'Bohemian Rhapsody',
-        artist: 'Too Many Zooz',
-        album: 'Retail Therapy',
-        duration: '5:55',
-        coverUrl: '/img/cover.png',
-        quality: 'FLAC · 24bit/96kHz',
-      },
-      {
-        title: 'Stairway to Heaven',
-        artist: 'Led Zeppelin',
-        album: 'Led Zeppelin IV',
-        duration: '8:02',
-        coverUrl: '/img/cover.png',
-        quality: 'FLAC · 24bit/96kHz',
-      },
-      {
-        title: 'Hotel California',
-        artist: 'Eagles',
-        album: 'Hotel California',
-        duration: '6:30',
-        coverUrl: '/img/cover.png',
-        quality: 'FLAC · 24bit/96kHz',
-      },
-      {
-        title: 'Sweet Child O\' Mine',
-        artist: 'Guns N\' Roses',
-        album: 'Appetite for Destruction',
-        duration: '5:56',
-        coverUrl: '/img/cover.png',
-        quality: 'FLAC · 24bit/96kHz',
-      },
-      {
-        title: 'Imagine',
-        artist: 'John Lennon',
-        album: 'Imagine',
-        duration: '3:04',
-        coverUrl: '/img/cover.png',
-        quality: 'FLAC · 24bit/96kHz',
-      },
-      {
-        title: 'Billie Jean',
-        artist: 'Michael Jackson',
-        album: 'Thriller',
-        duration: '4:54',
-        coverUrl: '/img/cover.png',
-        quality: 'FLAC · 24bit/96kHz',
-      },
-      {
-        title: 'Smells Like Teen Spirit',
-        artist: 'Nirvana',
-        album: 'Nevermind',
-        duration: '5:01',
-        coverUrl: '/img/cover.png',
-        quality: 'FLAC · 24bit/96kHz',
-      },
-    ],
   }),
 
   actions: {
@@ -154,9 +137,6 @@ export const useMusicPlayerStore = defineStore('musicPlayer', {
     async nextTrack() {
       try {
         await musicServerService.next();
-        // In a real implementation, we would wait for the state to update
-        // For now, we'll just update the state manually for demonstration
-        await this.fetchCurrentState();
       } catch (error) {
         console.error('Failed to go to next track:', error);
       }
@@ -165,9 +145,6 @@ export const useMusicPlayerStore = defineStore('musicPlayer', {
     async previousTrack() {
       try {
         await musicServerService.previous();
-        // In a real implementation, we would wait for the state to update
-        // For now, we'll just update the state manually for demonstration
-        await this.fetchCurrentState();
       } catch (error) {
         console.error('Failed to go to previous track:', error);
       }

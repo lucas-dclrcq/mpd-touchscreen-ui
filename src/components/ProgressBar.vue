@@ -8,8 +8,31 @@
   </div>
 </template>
 
-<script setup lang="ts">
-defineProps(['progressWidth', 'currentTime', 'totalTime'])
+<script lang="ts">
+export default {
+  props: {
+    progressWidth: {
+      type: Number,
+      required: true
+    },
+    currentTime: {
+      type: Number,
+      required: true
+    },
+    totalTime: {
+      type: Number,
+      required: true
+    }
+  },
+  filters: {
+    formatTime(seconds: number) {
+      if (!seconds) return '0:00';
+      const minutes = Math.floor(seconds / 60);
+      const remainingSeconds = seconds % 60;
+      return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+    }
+  }
+}
 </script>
 
 <style scoped>

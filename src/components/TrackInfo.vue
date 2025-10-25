@@ -3,7 +3,6 @@
     <h1 class="track-title">{{ trackTitle }}</h1>
     <p class="track-album">{{ trackAlbum }}</p>
     <p class="track-artist">{{ trackArtist }}</p>
-    <span class="track-quality">{{ trackQuality }}</span>
   </div>
 </template>
 
